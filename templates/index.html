@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MedGuide AI Symptom Checker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="left-panel">
+        <div class="brand-row">
+          <div class="brand-mark" aria-hidden="true">
+            <span></span>
+          </div>
+          <div>
+            <p class="eyebrow">INT428 Medical AI Project</p>
+            <h1>MedGuide AI</h1>
+          </div>
+        </div>
+
+        <section class="hero-visual" aria-label="Medical chatbot overview">
+          <div class="pulse-ring"></div>
+          <div class="human-card">
+            <div class="head"></div>
+            <div class="body-shape"></div>
+            <div class="scan-line"></div>
+            <div class="organ-dot dot-one"></div>
+            <div class="organ-dot dot-two"></div>
+            <div class="organ-dot dot-three"></div>
+          </div>
+
+          <div class="metric-card top">
+            <span>Risk level</span>
+            <strong id="riskMetric">Ready</strong>
+          </div>
+
+          <div class="metric-card bottom">
+            <span>Model</span>
+            <strong id="modelMetric">llama-3.3-70b-versatile</strong>
+          </div>
+        </section>
+
+        <section class="info-band">
+          <div>
+            <span class="small-label">Domain</span>
+            <strong>Medical symptom checking</strong>
+          </div>
+          <div>
+            <span class="small-label">Mode</span>
+            <strong>Safety-first triage</strong>
+          </div>
+        </section>
+
+        <section class="sources">
+          <h2>Knowledge Sources</h2>
+          <ul id="sourceList">
+            <li>WHO public health guidance</li>
+            <li>CDC symptom and prevention guidance</li>
+            <li>NHS health A-Z patient guidance</li>
+            <li>Mayo Clinic patient education pages</li>
+            <li>MedlinePlus patient health information</li>
+          </ul>
+        </section>
+      </aside>
+
+      <section class="chat-panel">
+        <header class="top-bar">
+          <div>
+            <p class="eyebrow">Domain-specific chatbot using Groq API</p>
+            <h2>AI Symptom Checker</h2>
+          </div>
+          <div class="status-pill" id="apiStatus">Checking API key</div>
+        </header>
+
+        <section class="intake-grid">
+          <label>
+            <span>Age group</span>
+            <select id="ageGroup">
+              <option>Adult</option>
+              <option>Teen</option>
+              <option>Child</option>
+              <option>Senior</option>
+              <option>Pregnant</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Duration</span>
+            <select id="duration">
+              <option>Today</option>
+              <option>1-2 days</option>
+              <option>3-7 days</option>
+              <option>More than a week</option>
+              <option>Recurring</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Severity</span>
+            <input id="severity" type="range" min="1" max="10" value="4">
+          </label>
+
+          <label>
+            <span>Temperature F</span>
+            <input id="temperatureInput" type="number" min="94" max="108" step="0.1" placeholder="Optional">
+          </label>
+        </section>
+
+        <section class="symptom-picker" aria-label="Common symptoms">
+          <button class="chip" data-symptom="Fever" type="button">Fever</button>
+          <button class="chip" data-symptom="Headache" type="button">Headache</button>
+          <button class="chip" data-symptom="Cough" type="button">Cough</button>
+          <button class="chip" data-symptom="Sore throat" type="button">Sore throat</button>
+          <button class="chip" data-symptom="Stomach pain" type="button">Stomach pain</button>
+          <button class="chip" data-symptom="Dizziness" type="button">Dizziness</button>
+          <button class="chip danger" data-symptom="Chest pain" type="button">Chest pain</button>
+          <button class="chip danger" data-symptom="Difficulty breathing" type="button">Difficulty breathing</button>
+        </section>
+
+        <section class="chat-window" id="chatWindow" aria-live="polite">
+          <article class="message assistant">
+            <div class="avatar">AI</div>
+            <div class="bubble">
+              <strong>Hello, I am MedGuide AI.</strong>
+              <p>Describe symptoms, duration, severity, age group, and any known conditions. I will help you understand possible concern level, red flags, and next steps.</p>
+            </div>
+          </article>
+        </section>
+
+        <form class="composer" id="chatForm">
+          <textarea id="messageInput" rows="3" placeholder="Example: I have fever, body ache, and sore throat for 2 days. What should I do?"></textarea>
+
+          <div class="composer-actions">
+            <input id="conditionsInput" placeholder="Known conditions or medicines, optional">
+            <button type="button" class="ghost-btn" id="resetBtn">Reset</button>
+            <button type="submit" class="send-btn">Ask MedGuide</button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="right-panel">
+        <section class="control-card">
+          <div class="section-title">
+            <h2>Model Controls</h2>
+            <span>Evaluation ready</span>
+          </div>
+
+          <label>
+            <span>Temperature <b id="tempValue">0.20</b></span>
+            <input id="modelTemperature" type="range" min="0" max="1" step="0.05" value="0.2">
+          </label>
+
+          <label>
+            <span>Top-p <b id="topPValue">0.75</b></span>
+            <input id="topP" type="range" min="0.1" max="1" step="0.05" value="0.75">
+          </label>
+
+          <label>
+            <span>Output token limit</span>
+            <select id="maxTokens">
+              <option value="450">Short</option>
+              <option value="650" selected>Balanced</option>
+              <option value="1000">Detailed</option>
+            </select>
+          </label>
+        </section>
+
+        <section class="triage-card">
+          <h2>Emergency Red Flags</h2>
+          <p>Chest pain, severe breathing trouble, stroke-like symptoms, fainting, seizure, severe allergy, heavy bleeding, or suicidal intent need urgent human help.</p>
+        </section>
+
+        <section class="evidence-card">
+          <h2>Project Evidence</h2>
+          <dl>
+            <div>
+              <dt>Chatbot type</dt>
+              <dd>Generative LLM-based</dd>
+            </div>
+            <div>
+              <dt>Memory</dt>
+              <dd>Session-based</dd>
+            </div>
+            <div>
+              <dt>Backend</dt>
+              <dd>Flask API proxy</dd>
+            </div>
+            <div>
+              <dt>Provider</dt>
+              <dd>Groq Chat Completions</dd>
+            </div>
+          </dl>
+        </section>
+      </aside>
+    </main>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+  </body>
+</html>
